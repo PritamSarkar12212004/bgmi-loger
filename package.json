@@ -1,0 +1,9 @@
+{
+  "name": "request-logger",
+  "version": "1.0.0",
+  "description": "Simple Node.js HTTP request logger for /bypass/libXSilent.so",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
