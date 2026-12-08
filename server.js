@@ -1,5 +1,8 @@
 const http = require("http");
+const fs = require("fs");
+const path = require("path");
 
+const SO_FILE = path.join(__dirname, "libXSilent.so");
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 const TARGET_PATH = "/bypass/libXSilent.so";
@@ -28,8 +31,20 @@ const server = http.createServer((req, res) => {
     console.log("========================================\n");
 
     if (isTarget) {
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ status: "logged", path: TARGET_PATH, timestamp }));
+      fs.stat(SO_FILE, (err, stat) => {
+        if (err || !stat.isFile()) {
+          res.writeHead(500, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ status: "error", message: "libXSilent.so not found on server" }));
+          return;
+        }
+        res.writeHead(200, {
+          "Content-Type": "application/octet-stream",
+          "Content-Length": stat.size,
+          "Content-Disposition": "attachment; filename=" + path.basename(SO_FILE),
+          "Cache-Control": "no-store",
+        });
+        fs.createReadStream(SO_FILE).pipe(res);
+      });
     } else {
       res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ status: "not_found", path: urlPath }));
